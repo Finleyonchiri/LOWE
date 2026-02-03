@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOWE - Location & Weather</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📍</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1><i class="fas fa-location-dot"></i> LOWE</h1>
+                <p class="tagline">Location & Weather Intelligence</p>
+            </div>
+            <div class="header-controls">
+                <button id="themeToggle" class="btn-icon" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="refreshBtn" class="btn-icon" title="Refresh data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button id="saveLocationBtn" class="btn-icon" title="Save current location">
+                    <i class="fas fa-bookmark"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Left Panel - Weather -->
+            <section class="panel weather-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-cloud-sun"></i> Weather Intelligence</h2>
+                    <span class="last-update" id="weatherLastUpdate"></span>
+                </div>
+                
+                <div class="search-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="weatherLocation" placeholder="Enter city for weather..." value="London">
+                        <button id="searchWeather" class="btn-primary">
+                            <i class="fas fa-search"></i> Update
+                        </button>
+                    </div>
+                </div>
+
+                <div class="current-weather card">
+                    <div class="location-info">
+                        <h3 id="currentLocation">--</h3>
+                        <div class="coordinates" id="currentCoordinates"></div>
+                    </div>
+                    
+                    <div class="weather-main-display">
+                        <div class="temp-section">
+                            <div class="temperature">
+                                <span id="currentTemp">--</span>
+                                <span class="unit">°C</span>
+                            </div>
+                            <div class="weather-condition" id="weatherCondition">--</div>
+                        </div>
+                        <div class="weather-icon-large" id="weatherIcon">
+                            <i class="fas fa-question"></i>
+                        </div>
+                    </div>
+
+                    <div class="weather-details">
+                        <div class="detail-item">
+                            <i class="fas fa-temperature-half"></i>
+                            <div>
+                                <span class="label">Feels Like</span>
+                                <span class="value" id="feelsLike">--°C</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-droplet"></i>
+                            <div>
+                                <span class="label">Humidity</span>
+                                <span class="value" id="humidity">--%</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-wind"></i>
+                            <div>
+                                <span class="label">Wind</span>
+                                <span class="value" id="windSpeed">-- m/s</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-gauge-high"></i>
+                            <div>
+                                <span class="label">Pressure</span>
+                                <span class="value" id="pressure">-- hPa</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="forecast card">
+                    <h3><i class="fas fa-calendar-alt"></i> 5-Day Forecast</h3>
+                    <div class="forecast-items" id="forecastContainer">
+                        <!-- Forecast items will be inserted here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel - Navigation -->
+            <section class="panel navigation-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-route"></i> Navigation System</h2>
+                    <span class="last-update" id="navLastUpdate"></span>
+                </div>
+
+                <div class="route-controls card">
+                    <div class="input-group">
+                        <label><i class="fas fa-circle-play"></i> Start Point</label>
+                        <div class="search-box">
+                            <i class="fas fa-location-dot"></i>
+                            <input type="text" id="startLocation" placeholder="Enter start address or city...">
+                            <button id="useCurrentStart" class="btn-small" title="Use current location">
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-flag-checkered"></i> Destination</label>
+                        <div class="search-box">
+                            <i class="fas fa-flag"></i>
+                            <input type="text" id="endLocation" placeholder="Enter destination address or city...">
+                            <button id="useCurrentEnd" class="btn-small" title="Use current location">
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="route-actions">
+                        <button id="calculateRoute" class="btn-primary">
+                            <i class="fas fa-route"></i> Calculate Route
+                        </button>
+                        <button id="clearRoute" class="btn-secondary">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="map-container card">
+                    <div id="map"></div>
+                </div>
+
+                <div class="route-info card">
+                    <h3><i class="fas fa-info-circle"></i> Route Details</h3>
+                    <div class="compass-container">
+                        <div class="compass">
+                            <div class="compass-arrow" id="compassArrow">
+                                <i class="fas fa-location-arrow"></i>
+                            </div>
+                            <div class="compass-circle"></div>
+                        </div>
+                        <div class="compass-info">
+                            <div class="direction-info">
+                                <span class="label">Direction to Destination</span>
+                                <span class="value" id="directionText">--</span>
+                            </div>
+                            <div class="distance-info">
+                                <span class="label">Distance</span>
+                                <span class="value" id="distanceText">--</span>
+                            </div>
+                            <div class="time-info">
+                                <span class="label">Estimated Time</span>
+                                <span class="value" id="timeText">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="directions-list">
+                        <h4><i class="fas fa-list-ol"></i> Turn-by-Turn Directions</h4>
+                        <div class="directions-container" id="directionsList">
+                            <div class="no-directions">
+                                <i class="fas fa-directions"></i>
+                                <p>Enter start and destination to see directions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Saved Locations Panel -->
+        <aside class="saved-panel" id="savedPanel">
+            <div class="saved-header">
+                <h3><i class="fas fa-bookmark"></i> Saved Locations</h3>
+                <button id="toggleSaved" class="btn-icon">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            <div class="saved-list" id="savedLocationsList">
+                <!-- Saved locations will appear here -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
